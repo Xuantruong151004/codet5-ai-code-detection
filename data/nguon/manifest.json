@@ -1,0 +1,62 @@
+[
+  {
+    "path": "data/nguon/created_dataset_with_llms.csv",
+    "url": "https://huggingface.co/datasets/basakdemirok/AIGCodeSet/resolve/b4d4e69fdbcba2608c99808c6afbf53a3bfd108c/data/created_dataset_with_llms.csv",
+    "bytes": 1330275,
+    "sha256": "be858efdb3233dff32b4cf239171dd686f9fb968d26cb0ab44c668fa40b2226e"
+  },
+  {
+    "path": "data/nguon/human_selected_dataset.csv",
+    "url": "https://huggingface.co/datasets/basakdemirok/AIGCodeSet/resolve/b4d4e69fdbcba2608c99808c6afbf53a3bfd108c/data/human_selected_dataset.csv",
+    "bytes": 2791316,
+    "sha256": "f02f1099de41434e67f26dd0470e8cce32ac1a80966cea51c8f9a25b95991de8"
+  },
+  {
+    "path": "data/nguon/droid-test.parquet",
+    "url": "https://huggingface.co/datasets/project-droid/DroidCollection/resolve/9a42843be99456a3af70d2b9c9a53a4d7624598f/data/test-00000-of-00001.parquet",
+    "bytes": 64908676,
+    "sha256": "aa0238ae0920b32cbe8a05347ed6f0ea1d513d90f01abcccc18aded27eaa2e61"
+  },
+  {
+    "path": "models/codet5-small-original/config.json",
+    "url": "https://huggingface.co/Salesforce/codet5-small/resolve/b1ee9570c289f21b5922b9c768a1ce12957bf968/config.json",
+    "bytes": 1566,
+    "sha256": "c067a6377fc235b103a1577fcb8a114e2885b700198bad22e34f84659d0025ca"
+  },
+  {
+    "path": "models/codet5-small-original/pytorch_model.bin",
+    "url": "https://huggingface.co/Salesforce/codet5-small/resolve/b1ee9570c289f21b5922b9c768a1ce12957bf968/pytorch_model.bin",
+    "bytes": 242026427,
+    "sha256": "968fb0f45e1efc8cf3dd50012d1f82ad82098107cbadde2c0fdd8e61bac02908"
+  },
+  {
+    "path": "models/codet5-small-original/vocab.json",
+    "url": "https://huggingface.co/Salesforce/codet5-small/resolve/b1ee9570c289f21b5922b9c768a1ce12957bf968/vocab.json",
+    "bytes": 703051,
+    "sha256": "43bb485f4de0f2fd49b370bef4efab23ea3ab6d0019e72bdd9cec1436a6eaa2b"
+  },
+  {
+    "path": "models/codet5-small-original/merges.txt",
+    "url": "https://huggingface.co/Salesforce/codet5-small/resolve/b1ee9570c289f21b5922b9c768a1ce12957bf968/merges.txt",
+    "bytes": 294364,
+    "sha256": "5d346f84939a98df0cde902df7d60154b461cde1b90dc653ab9b81d74e752a4d"
+  },
+  {
+    "path": "models/codet5-small-original/added_tokens.json",
+    "url": "https://huggingface.co/Salesforce/codet5-small/resolve/b1ee9570c289f21b5922b9c768a1ce12957bf968/added_tokens.json",
+    "bytes": 2,
+    "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  {
+    "path": "models/codet5-small-original/special_tokens_map.json",
+    "url": "https://huggingface.co/Salesforce/codet5-small/resolve/b1ee9570c289f21b5922b9c768a1ce12957bf968/special_tokens_map.json",
+    "bytes": 12512,
+    "sha256": "2454193b9f88437a3c0497300f21a2a4372115b5367ea71f07e912589baedaa6"
+  },
+  {
+    "path": "models/codet5-small-original/tokenizer_config.json",
+    "url": "https://huggingface.co/Salesforce/codet5-small/resolve/b1ee9570c289f21b5922b9c768a1ce12957bf968/tokenizer_config.json",
+    "bytes": 1477,
+    "sha256": "ccc2672ac229eef1a36010a147b8d3e7881d39a30b9bca7ddaa73a30fccfd517"
+  }
+]

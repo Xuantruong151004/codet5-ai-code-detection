@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phát hiện mã nguồn AI</title>
+<style>
+* { box-sizing: border-box; }
+:root { font-family: system-ui, sans-serif; color: #17263b; background: #eef2f7; }
+body { margin: 0; font-size: 17px; }
+main { max-width: 1130px; margin: auto; padding: 32px 25px 30px; }
+h1 { margin: 0 0 6px; font-size: clamp(27px, 4vw, 39px); letter-spacing: -.04em; }
+header p { margin: 0 0 23px; color: #4b6077; }
+.layout { display: grid; grid-template-columns: 1.58fr 1fr; gap: 18px; align-items: stretch; }
+article { background: white; border: 1px solid #c9d5e5; border-radius: 13px; padding: 19px; }
+h2 { font-size: 19px; margin: 0 0 12px; }
+.example-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+button, .file { border: 1px solid #9bb2ce; border-radius: 6px; padding: 8px 11px; background: white; color: #243f60; cursor: pointer; font: inherit; font-size: 15px; }
+button[aria-pressed=true] { border-color: #22578e; background: #e7f0fa; font-weight: 650; }
+button[type=submit] { background: #164e80; border-color: #164e80; color: white; font-weight: 650; }
+button:disabled { opacity: .6; }
+textarea { display: block; width: 100%; min-height: 173px; resize: vertical; border: 1px solid #99abc1; border-radius: 8px; padding: 12px; background: #f5f8fc; color: #10263d; font: 16px/1.5 Consolas, monospace; }
+.actions { display: flex; gap: 9px; margin-top: 11px; align-items: center; }
+.file { display: inline-flex; }
+#file { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
+#file:focus-visible + label { outline: 2px solid #103a66; outline-offset: 2px; }
+#source { min-height: 21px; margin: 8px 0 0; font-size: 15px; color:#4b6077; }
+#status { margin: 0; color: #9d2525; }
+#prediction { display: inline-block; margin-top: 9px; padding: 8px 10px; border-radius: 6px; background: #e7f0fa; color: #164e80; font-size: 22px; font-weight: 700; }
+#prediction[data-ai=true] { background: #dff3ed; color: #064d3c; }
+dl { display: grid; grid-template-columns: 1fr auto; gap: 10px 12px; align-items: baseline; margin: 21px 0 0; }
+dt { color: #3b5069; }
+dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 700; }
+.note { margin: 17px 0 0; padding-top: 12px; border-top: 1px solid #d6dfe9; color: #4b6077; line-height: 1.4; font-size: 15px; }
+[hidden] { display: none !important; }
+@media (max-width: 700px) { .layout { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+<header><h1>Phát hiện mã nguồn AI</h1><p>CodeT5-Small tinh chỉnh</p></header>
+<div class="layout">
+<article>
+<h2><label for="code">Mã nguồn đầu vào</label></h2>
+<div class="example-buttons" aria-label="Mẫu kiểm thử AIGCodeSet">
+<button type="button" data-example="human" aria-pressed="false">Mẫu người viết</button>
+<button type="button" data-example="gemini" aria-pressed="false">Mẫu Gemini</button>
+<button type="button" data-example="codestral" aria-pressed="false">Mẫu Codestral</button>
+</div>
+<form id="code-form">
+<textarea id="code" spellcheck="false" placeholder="Dán mã nguồn hoặc tải tệp văn bản UTF-8."></textarea>
+<div class="actions">
+<input type="file" id="file" accept=".py,.java,.txt,text/plain">
+<label for="file" class="file">Tải tệp mã</label>
+<button type="submit" id="submit">Phân loại</button>
+</div>
+<p id="source"></p>
+</form>
+</article>
+<article aria-labelledby="results-title" aria-live="polite">
+<h2 id="results-title">Kết quả phân loại</h2>
+<p id="empty">Kết quả sẽ xuất hiện sau khi phân loại.</p>
+<p id="status" role="alert"></p>
+<div id="results" hidden>
+<span id="prediction"></span>
+<dl>
+<dt>Xác suất dự đoán lớp AI</dt><dd id="score"></dd>
+<dt>Ngưỡng gán nhãn AI</dt><dd id="threshold"></dd>
+</dl>
+<p class="note">Xác suất do mô hình sinh ra. Điểm này chưa được hiệu chuẩn.</p>
+</div>
+</article>
+</div>
+</main>
+<script>
+const element = (name) => document.getElementById(name);
+const code = element("code");
+const submit = element("submit");
+const buttons = document.querySelectorAll("[data-example]");
+const percent = new Intl.NumberFormat("vi-VN", { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+let requestVersion = 0;
+
+function reset(source = "", key = "") {
+  requestVersion += 1;
+  submit.disabled = false;
+  element("source").textContent = source;
+  element("status").textContent = "";
+  element("empty").hidden = false;
+  element("results").hidden = true;
+  for (const button of buttons) {
+    button.setAttribute("aria-pressed", String(button.dataset.example === key));
+  }
+}
+
+code.addEventListener("input", () => reset());
+element("file").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  reset();
+  const version = requestVersion;
+  try {
+    if (file.size > 512 * 1024) throw Error("Tệp mã phải nhỏ hơn 512 KiB.");
+    const contents = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
+    if (version !== requestVersion) return;
+    code.value = contents;
+    reset(file.name);
+  } catch {
+    if (version === requestVersion) element("status").textContent = "Hãy chọn tệp văn bản UTF-8 nhỏ hơn 512 KiB.";
+  }
+});
+
+for (const button of buttons) {
+  button.addEventListener("click", async () => {
+    reset();
+    const version = requestVersion;
+    const key = button.dataset.example;
+    try {
+      const response = await fetch("/vi-du/" + key);
+      if (!response.ok) throw Error();
+      const sample = await response.json();
+      if (version !== requestVersion) return;
+      code.value = sample.code;
+      reset("AIGCodeSet · " + sample.problem_id + " · " + sample.label, key);
+    } catch {
+      if (version === requestVersion) element("status").textContent = "Chưa tải được mẫu kiểm thử.";
+    }
+  });
+}
+
+element("code-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const version = ++requestVersion;
+  element("status").textContent = "";
+  element("results").hidden = true;
+  element("empty").hidden = true;
+  submit.disabled = true;
+  try {
+    const response = await fetch("/phan-loai", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: code.value })
+    });
+    const data = await response.json();
+    if (version !== requestVersion) return;
+    if (!response.ok) throw Error(data.error);
+    element("prediction").textContent = data.prediction;
+    element("prediction").dataset.ai = String(data.score_ai >= data.threshold);
+    element("score").textContent = percent.format(data.score_ai);
+    element("threshold").textContent = percent.format(data.threshold);
+    element("results").hidden = false;
+  } catch (error) {
+    if (version === requestVersion) element("status").textContent = error.message || "Chưa phân loại được đoạn mã.";
+  } finally {
+    if (version === requestVersion) submit.disabled = false;
+  }
+});
+</script>
+</body></html>

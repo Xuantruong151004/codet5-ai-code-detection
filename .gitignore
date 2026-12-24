@@ -1,0 +1,31 @@
+# Python, notebooks và môi trường cục bộ
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.venv/
+venv/
+.env
+.env.*
+.vscode/
+*.log
+*.tmp
+*.part
+
+# Dữ liệu và mô hình tải khi chạy
+/data/nguon/*
+!/data/nguon/manifest.json
+/data/splits/
+/data/splits_notebook/
+/models/
+
+# Kết quả và trọng số sinh từ thực nghiệm
+/ket_qua/
+/ket_qua_notebook/
+*.safetensors
+*.pt
+*.pth
+
+# Tệp hệ điều hành
+Thumbs.db
+.DS_Store
